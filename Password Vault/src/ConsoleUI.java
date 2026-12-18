@@ -25,6 +25,7 @@ public class ConsoleUI {
                 case "3": deleteEntry(); break;
                 case "4": listEntries(); break;
                 case "5": generatePasword(); break;
+                case "6": checkBreaches();  break;
                 case "0": running = false; break;
                 default:
                     System.out.println("Invalid choice");
@@ -45,6 +46,7 @@ public class ConsoleUI {
          System.out.println("3. Delete entry");
          System.out.println("4. List all entries");
          System.out.println("5. Generate a password");
+         System.out.println("6. Check for breached passwords");
          System.out.println("0. Exit");
          System.out.println("Choose an option: ");
      }// printMenu
@@ -129,6 +131,29 @@ public class ConsoleUI {
         String password=generator.generate(16);
         System.out.println("Generated password: " + password);
         System.out.println("Strength: " + strengthChecker.check(password));
+    }
+
+
+    private void checkBreaches() {
+        System.out.println("Checking passwords against the breach database...");
+        for (Credential c: vault.getAll()){
+            try {
+                int count =BreachChecker.countBreaches(c.getPassword());
+                if (count > 0){
+                    System.out.println(c.getSite() + " (" + c.getUsername()
+                            + ")- BREACHED " + count + " times! Change it. " );
+                }
+
+                else {
+                    System.out.println(c.getSite() + " (" + c.getUsername()
+                            + ") - safe");
+                }
+            }//try
+            catch (Exception e){
+                System.out.println(c.getSite() + " (- could not check: " + e.getMessage());
+            }
+
+        }//for
     }
 
 
